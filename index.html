@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Word Orbit Racers</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game" width="1280" height="720" aria-label="Word Orbit Racers game canvas"></canvas>
+
+      <section id="splash" class="panel overlay" aria-labelledby="game-title">
+        <p class="eyebrow">Kids English Arcade</p>
+        <h1 id="game-title">Word Orbit Racers</h1>
+        <p class="lede">
+          Steer through space, collect the English word that matches the picture prompt,
+          and dodge the wrong words before time runs out.
+        </p>
+        <div class="instruction-grid">
+          <div>
+            <h2>Move</h2>
+            <p>Player 1: WASD or arrows. Player 2: IJKL. Touch players can drag a joystick.</p>
+          </div>
+          <div>
+            <h2>Score</h2>
+            <p>Correct word collisions build a streak. Wrong words and asteroids cost lives.</p>
+          </div>
+          <div>
+            <h2>Voice Bonus</h2>
+            <p>Tap the mic and say the target word for extra points when your browser supports it.</p>
+          </div>
+          <div>
+            <h2>Win</h2>
+            <p>Clear three stages. Each stage adds speed, hazards, or trickier English words.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="startBtn" class="primary">Start Game</button>
+          <button id="voiceBtn" class="secondary" type="button">Enable Voice</button>
+        </div>
+      </section>
+
+      <section id="result" class="panel overlay hidden" aria-live="polite">
+        <p class="eyebrow" id="resultKicker">Stage Clear</p>
+        <h1 id="resultTitle">Nice flying!</h1>
+        <p id="resultBody" class="lede"></p>
+        <div class="actions">
+          <button id="nextBtn" class="primary">Continue</button>
+          <button id="restartBtn" class="secondary">Restart</button>
+        </div>
+      </section>
+
+      <div class="hud top-left">
+        <strong id="stageText">Stage 1</strong>
+        <span id="targetText">Find: APPLE</span>
+      </div>
+      <div class="hud top-right">
+        <span id="scoreText">0</span>
+        <span id="livesText">Lives 3</span>
+        <span id="timeText">60s</span>
+      </div>
+      <div class="hud bottom-left">
+        <span id="streakText">Streak x1</span>
+        <span id="voiceText">Voice off</span>
+      </div>
+      <div class="hud bottom-right">
+        <span id="bestText">Best 0</span>
+        <span id="progressText">0 / 5</span>
+      </div>
+
+      <div class="touch-controls" aria-hidden="true">
+        <div class="stick" id="stick1"><span></span></div>
+        <div class="stick" id="stick2"><span></span></div>
+      </div>
+    </main>
+
+    <script src="./game.js"></script>
+  </body>
+</html>

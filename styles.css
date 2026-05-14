@@ -1,0 +1,261 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #071013;
+  color: #f8fbff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 210, 94, 0.18), transparent 30%),
+    radial-gradient(circle at 86% 72%, rgba(35, 202, 171, 0.18), transparent 34%),
+    #071013;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  color: #061015;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  padding: 0.9rem 1.15rem;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+button:hover,
+button:focus-visible {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  width: min(920px, calc(100vw - 32px));
+  background: rgba(8, 19, 24, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  backdrop-filter: blur(18px);
+}
+
+.overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+}
+
+.hidden {
+  display: none;
+}
+
+.eyebrow {
+  color: #ffd25e;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.55rem;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(2rem, 7vw, 5rem);
+  line-height: 0.94;
+  margin: 0;
+}
+
+.lede {
+  color: #d6e8ee;
+  font-size: clamp(1rem, 2.1vw, 1.25rem);
+  line-height: 1.5;
+  max-width: 760px;
+}
+
+.instruction-grid {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 1.4rem 0;
+}
+
+.instruction-grid > div {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  min-height: 150px;
+  padding: 1rem;
+}
+
+.instruction-grid h2 {
+  color: #75e6d0;
+  font-size: 1rem;
+  margin: 0 0 0.45rem;
+}
+
+.instruction-grid p {
+  color: #d9e7eb;
+  font-size: 0.94rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.primary {
+  background: #ffd25e;
+}
+
+.secondary {
+  background: #75e6d0;
+}
+
+.hud {
+  align-items: center;
+  background: rgba(5, 13, 17, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  display: flex;
+  gap: 0.65rem;
+  min-height: 42px;
+  padding: 0.55rem 0.75rem;
+  position: absolute;
+  z-index: 2;
+  backdrop-filter: blur(12px);
+}
+
+.hud span,
+.hud strong {
+  color: #ffffff;
+  font-size: clamp(0.78rem, 1.7vw, 1rem);
+  white-space: nowrap;
+}
+
+.top-left {
+  left: 16px;
+  top: 16px;
+}
+
+.top-right {
+  right: 16px;
+  top: 16px;
+}
+
+.bottom-left {
+  bottom: 16px;
+  left: 16px;
+}
+
+.bottom-right {
+  bottom: 16px;
+  right: 16px;
+}
+
+.touch-controls {
+  bottom: 76px;
+  display: none;
+  justify-content: space-between;
+  left: 18px;
+  pointer-events: none;
+  position: absolute;
+  right: 18px;
+  z-index: 4;
+}
+
+.stick {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  height: 118px;
+  position: relative;
+  width: 118px;
+}
+
+.stick span {
+  background: #ffd25e;
+  border-radius: 50%;
+  display: block;
+  height: 42px;
+  left: 37px;
+  position: absolute;
+  top: 37px;
+  width: 42px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  .instruction-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .instruction-grid > div {
+    min-height: 126px;
+  }
+
+  .hud {
+    max-width: calc(50vw - 22px);
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 520px) {
+  .panel {
+    max-height: calc(100vh - 28px);
+    overflow: auto;
+  }
+
+  .instruction-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .top-left,
+  .top-right {
+    top: 8px;
+  }
+
+  .top-left,
+  .bottom-left {
+    left: 8px;
+  }
+
+  .top-right,
+  .bottom-right {
+    right: 8px;
+  }
+
+  .bottom-left,
+  .bottom-right {
+    bottom: 8px;
+  }
+}
