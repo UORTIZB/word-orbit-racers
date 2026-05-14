@@ -20,6 +20,7 @@ const ui = {
   voiceText: document.getElementById("voiceText"),
   bestText: document.getElementById("bestText"),
   progressText: document.getElementById("progressText"),
+  helpText: document.getElementById("helpText"),
   stick1: document.getElementById("stick1"),
   stick2: document.getElementById("stick2")
 };
@@ -109,6 +110,8 @@ function makeState() {
     particles: [],
     floaters: [],
     stars: [],
+    helpTimer: 7,
+    lastHelp: "Read the target word at the top, then fly into the matching word.",
     shake: 0,
     flash: 0,
     players: [
@@ -231,6 +234,7 @@ function update(dt) {
   if (state.timer <= 0) return endGame(false, "Time ran out. Try again and chase the right words earlier.");
   state.shake = Math.max(0, state.shake - dt * 18);
   state.flash = Math.max(0, state.flash - dt * 3);
+  state.helpTimer = Math.max(0, state.helpTimer - dt);
   updatePlayers(dt);
   updateObjects(state.tokens, dt);
   updateObjects(state.hazards, dt);
@@ -322,6 +326,7 @@ function collectCorrect(player, token) {
   state.streak += 1;
   addParticles(token.x, token.y, colors.green, 24, 220);
   addFloater(`+${bonus}`, token.x, token.y, colors.green);
+  setHelp(`Nice! Now find ${state.target.word === token.word ? "the next word" : state.target.word}.`);
   playTone(680 + state.streak * 22, 0.08, "sine");
   if (state.correct >= stages[state.stageIndex].goal) {
     if (state.stageIndex < stages.length - 1) {
@@ -336,6 +341,7 @@ function collectCorrect(player, token) {
     let next = pick(stages[state.stageIndex].words);
     while (next.word === previous && stages[state.stageIndex].words.length > 1) next = pick(stages[state.stageIndex].words);
     state.target = next;
+    setHelp(`Great. New target: fly into ${state.target.word}.`);
   }
 }
 
@@ -348,6 +354,7 @@ function takeDamage(player, object, label) {
   player.vy *= -0.8;
   addParticles(object.x, object.y, colors.red, 28, 260);
   addFloater(label, object.x, object.y - 8, colors.red);
+  setHelp(`${label}! Only collect the word that matches Find: ${state.target.word}.`);
   playTone(140, 0.12, "sawtooth");
   if (state.lives <= 0) endGame(false, "Your racers ran out of lives. Restart and protect the streak.");
 }
@@ -359,6 +366,7 @@ function voiceBonus(transcript) {
     state.score += 75;
     state.streak += 1;
     addFloater("Voice +75", window.innerWidth / 2, 118, colors.violet);
+    setHelp(`Voice bonus! Keep flying into ${state.target.word}.`);
     addParticles(window.innerWidth / 2, 118, colors.violet, 18, 190);
     playTone(880, 0.1, "triangle");
   }
@@ -551,17 +559,82 @@ function drawPlayer(player) {
   ctx.save();
   ctx.translate(player.x, player.y);
   const angle = Math.atan2(player.vy, player.vx || 0.01);
+  const speed = Math.hypot(player.vx, player.vy);
   ctx.rotate(angle);
+
+  const bodyLength = player.r * 2.45;
+  const bodyHeight = player.r * 1.18;
+  const flameLength = player.r * (0.75 + Math.random() * 0.35) * Math.min(1, speed / 180);
+
   ctx.shadowColor = player.color;
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = player.color;
+  ctx.shadowBlur = 20;
+
+  if (flameLength > 2) {
+    const flameGradient = ctx.createLinearGradient(-bodyLength * 0.8 - flameLength, 0, -bodyLength * 0.55, 0);
+    flameGradient.addColorStop(0, "rgba(255, 84, 72, 0)");
+    flameGradient.addColorStop(0.42, "rgba(255, 126, 54, 0.9)");
+    flameGradient.addColorStop(1, "rgba(255, 230, 114, 0.95)");
+    ctx.fillStyle = flameGradient;
+    ctx.beginPath();
+    ctx.moveTo(-bodyLength * 0.62 - flameLength, 0);
+    ctx.lineTo(-bodyLength * 0.55, -bodyHeight * 0.24);
+    ctx.lineTo(-bodyLength * 0.55, bodyHeight * 0.24);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
   ctx.beginPath();
-  ctx.moveTo(player.r + 10, 0);
-  ctx.lineTo(-player.r, -player.r * 0.72);
-  ctx.lineTo(-player.r * 0.45, 0);
-  ctx.lineTo(-player.r, player.r * 0.72);
+  ctx.moveTo(-bodyLength * 0.35, -bodyHeight * 0.5);
+  ctx.lineTo(-bodyLength * 0.8, -bodyHeight * 1.02);
+  ctx.lineTo(-bodyLength * 0.55, -bodyHeight * 0.18);
   ctx.closePath();
   ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(-bodyLength * 0.35, bodyHeight * 0.5);
+  ctx.lineTo(-bodyLength * 0.8, bodyHeight * 1.02);
+  ctx.lineTo(-bodyLength * 0.55, bodyHeight * 0.18);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = player.color;
+  ctx.beginPath();
+  ctx.moveTo(bodyLength * 0.58, 0);
+  ctx.bezierCurveTo(bodyLength * 0.2, -bodyHeight * 0.7, -bodyLength * 0.42, -bodyHeight * 0.62, -bodyLength * 0.72, -bodyHeight * 0.25);
+  ctx.lineTo(-bodyLength * 0.86, 0);
+  ctx.lineTo(-bodyLength * 0.72, bodyHeight * 0.25);
+  ctx.bezierCurveTo(-bodyLength * 0.42, bodyHeight * 0.62, bodyLength * 0.2, bodyHeight * 0.7, bodyLength * 0.58, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(6, 16, 21, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(-bodyLength * 0.43, 0, player.r * 0.34, player.r * 0.42, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const cockpitGradient = ctx.createRadialGradient(player.r * 0.18, -player.r * 0.12, 1, player.r * 0.04, 0, player.r * 0.72);
+  cockpitGradient.addColorStop(0, "#ffffff");
+  cockpitGradient.addColorStop(0.36, "#bff7ff");
+  cockpitGradient.addColorStop(1, "#286d83");
+  ctx.fillStyle = cockpitGradient;
+  ctx.beginPath();
+  ctx.ellipse(player.r * 0.2, 0, player.r * 0.5, player.r * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#061015";
+  ctx.beginPath();
+  ctx.arc(-bodyLength * 0.72, 0, player.r * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.shadowBlur = 0;
   ctx.fillStyle = "#061015";
   ctx.font = "900 12px Inter, system-ui, sans-serif";
@@ -601,6 +674,12 @@ function updateHud() {
   ui.bestText.textContent = `Best ${Math.max(state.best, state.score)}`;
   ui.progressText.textContent = `${state.correct} / ${stage.goal}`;
   ui.voiceText.textContent = voiceEnabled ? "Voice on" : "Voice off";
+  ui.helpText.textContent = state.helpTimer > 0 ? state.lastHelp : `Goal: bump into ${state.target?.word || "the target word"}. Avoid other words.`;
+}
+
+function setHelp(text) {
+  state.lastHelp = text;
+  state.helpTimer = 4.5;
 }
 
 function setupVoice() {

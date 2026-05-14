@@ -157,6 +157,21 @@ h1 {
   white-space: nowrap;
 }
 
+.hud.help {
+  left: 50%;
+  max-width: min(680px, calc(100vw - 32px));
+  min-height: 54px;
+  text-align: center;
+  top: 142px;
+  transform: translateX(-50%);
+}
+
+.hud.help span {
+  color: #fff4c9;
+  font-weight: 800;
+  white-space: normal;
+}
+
 .top-left {
   left: 16px;
   top: 16px;
@@ -242,6 +257,10 @@ h1 {
   .top-left,
   .top-right {
     top: 8px;
+  }
+
+  .hud.help {
+    top: 96px;
   }
 
   .top-left,
